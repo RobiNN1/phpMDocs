@@ -15,7 +15,7 @@ return [
     'site_title'       => 'phpMDocs', // Displayed on homepage and meta tag
     'site_description' => '',
     'site_path'        => '/', // If a script is running in subdir, need to set the current directory name, e.g., /docs/ for site.com/docs
-    'site_url'         => 'http'.($is_https ? 's' : '').'://'.$_SERVER['SERVER_NAME'], // If that doesn't work, it may be replaced with the actual URL
+    'site_url'         => 'http'.($is_https ? 's' : '').'://'.$_SERVER['SERVER_NAME'], // If that doesn't work (e.g., the site uses a non-standard port), replace it with the actual URL
     'site_url_sitemap' => 'https://example.com', // For sitemap generator
     'keywords'         => ['docs', 'php', 'markdown'],
     'docs_path'        => __DIR__.'/docs', // Path to dir with documentation
@@ -23,7 +23,7 @@ return [
         // List of ignored files and dirs in docs dir. If empty, these files will appear in the search results
         '.gitattributes', '.gitignore', 'LICENSE', 'README.md',
     ],
-    'logo'             => 'LOGO', // or '<img src="'.(new RobiNN\Pmd\Documentation())->path('assets/img/logo.svg').'" alt="{site_title}">'
+    'logo'             => 'LOGO', // or '<img src="/assets/img/logo.svg" alt="{site_title}">'
     'nav_links'        => [
         ['link' => '{site_url}', 'title' => 'Home'],
         //['link' => '/page', 'title' => 'Page Title'],

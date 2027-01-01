@@ -30,7 +30,7 @@ class Config {
      *
      * @return mixed|Default
      */
-    public static function get(string $key, $default = null) {
+    public static function get(string $key, mixed $default = null): mixed {
         if (self::$config === null) {
             if (!is_file(__DIR__.'/../config.php')) {
                 exit('The configuration file is missing.');

@@ -16,6 +16,13 @@ const search_result = document.getElementById('search_result');
 
 let active_index = -1;
 
+const escape_html = (text) => {
+    const element = document.createElement('div');
+    element.textContent = text;
+
+    return element.innerHTML;
+};
+
 const show_results = (show) => search_result.classList.toggle('hidden', !show);
 
 const render_results = (resp) => {
@@ -26,11 +33,11 @@ const render_results = (resp) => {
             if (data) {
                 if (data.page !== data.title) {
                     result += `<li><a class="block hover:bg-gray-100 focus:bg-gray-100 py-1.5 px-2.5 text-gray-800 hover:text-gray-700 w-full truncate" href="${data.link}">
-                                   <span class="font-normal opacity-75">${data.page}</span><br> ${data.title}
+                                   <span class="font-normal opacity-75">${escape_html(data.page)}</span><br> ${escape_html(data.title)}
                                </a></li>`;
                 } else {
                     result += `<li>
-                                   <a class="block hover:bg-gray-100 focus:bg-gray-100 py-1.5 px-2.5 text-gray-800 hover:text-gray-700 w-full truncate" href="${data.link}">${data.title}</a>
+                                   <a class="block hover:bg-gray-100 focus:bg-gray-100 py-1.5 px-2.5 text-gray-800 hover:text-gray-700 w-full truncate" href="${data.link}">${escape_html(data.title)}</a>
                                </li>`;
                 }
             }

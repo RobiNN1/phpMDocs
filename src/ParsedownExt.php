@@ -28,45 +28,88 @@ class ParsedownExt extends Parsedown {
      * Create id from title.
      */
     public function createIdFromTitle(string $title): string {
-        $title = preg_replace('~[^\pL\d]+~u', '-', $title);
-        $title = preg_replace('~[^\-\w]+~', '', (string) $title);
-        $title = trim((string) $title, '-');
-        $title = preg_replace('~-+~', '-', $title);
-
-        return strtolower((string) $title);
+        return mb_strtolower(trim((string) preg_replace('~[^\pL\pM\d]+~u', '-', $title), '-'));
     }
 
     /**
-     * Get headings.
-     *
+     * Get text without Markdown and HTML tags.
+     */
+    public function plainText(string $text): string {
+        return trim(html_entity_decode(strip_tags($this->line($text))));
+    }
+
+    /**
      * @return ?array<string, mixed>
      */
     #[Override]
     protected function blockHeader(mixed $Line): ?array {
-        $block = parent::blockHeader($Line);
+        return $this->addHeading(parent::blockHeader($Line));
+    }
 
-        // Set headings
-        if (isset($block['element']['handler']['argument'])) {
-            $page_title = (string) $block['element']['handler']['argument'];
-            $level = $block['element']['name'];
-            $id = $this->createIdFromTitle($page_title);
+    /**
+     * @param ?array<string, mixed> $Block
+     *
+     * @return ?array<string, mixed>
+     */
+    #[Override]
+    protected function blockSetextHeader(mixed $Line, ?array $Block = null): ?array {
+        return $this->addHeading(parent::blockSetextHeader($Line, $Block));
+    }
 
-            if ($level === 'h1') {
-                $this->title = $page_title;
-            }
+    /**
+     * Save the heading and add an anchor to it.
+     *
+     * @param ?array<string, mixed> $block
+     *
+     * @return ?array<string, mixed>
+     */
+    private function addHeading(?array $block): ?array {
+        if (!isset($block['element']['handler']['argument'])) {
+            return $block;
+        }
 
-            if (in_array($level, ['h2', 'h3', 'h4', 'h5', 'h6'], true)) {
-                $this->headings[] = [
-                    'title' => $page_title,
-                    'id'    => $id,
-                ];
+        $text = (string) $block['element']['handler']['argument'];
+        $title = $this->plainText($text);
 
-                $block['element']['attributes']['id'] = $id;
-                $block['element']['handler']['argument'] = '['.$page_title.'](#'.$id.')';
-            }
+        if ($block['element']['name'] === 'h1') {
+            $this->title = $title;
+
+            return $block;
+        }
+
+        $id = $this->uniqueId($this->createIdFromTitle($title));
+
+        $this->headings[] = [
+            'title' => $title,
+            'id'    => $id,
+        ];
+
+        $block['element']['attributes']['id'] = $id;
+
+        // Links cannot be nested.
+        if (!str_contains($this->line($text), '<a ')) {
+            $block['element']['element'] = [
+                'name'       => 'a',
+                'attributes' => ['href' => '#'.$id],
+                'handler'    => $block['element']['handler'],
+            ];
+
+            unset($block['element']['handler']);
         }
 
         return $block;
+    }
+
+    private function uniqueId(string $id): string {
+        $id = $id !== '' ? $id : 'section';
+        $ids = array_column($this->headings, 'id');
+        $unique_id = $id;
+
+        for ($i = 1; in_array($unique_id, $ids, true); ++$i) {
+            $unique_id = $id.'-'.$i;
+        }
+
+        return $unique_id;
     }
 
     /**
@@ -85,7 +128,8 @@ class ParsedownExt extends Parsedown {
                 $path = $this->resolveImage($src);
 
                 if ($path !== null) {
-                    $image_type = pathinfo($path, PATHINFO_EXTENSION);
+                    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                    $image_type = ['svg' => 'svg+xml', 'jpg' => 'jpeg', 'ico' => 'x-icon'][$extension] ?? $extension;
                     $img_data = base64_encode((string) file_get_contents($path));
 
                     $inline['element']['attributes']['src'] = 'data:image/'.$image_type.';base64,'.$img_data;
@@ -124,19 +168,20 @@ class ParsedownExt extends Parsedown {
     }
 
     /**
-     * Add a class to the table.
+     * Wrap the table so that it can be scrolled on small screens.
      *
-     * @return ?array<string, mixed>
+     * @param array<string, mixed> $Block
+     *
+     * @return array<string, mixed>
      */
-    #[Override]
-    protected function blockTable(mixed $Line, mixed $Block = null): ?array {
-        $block = parent::blockTable($Line, $Block);
+    protected function blockTableComplete(array $Block): array {
+        $Block['element'] = [
+            'name'       => 'div',
+            'attributes' => ['class' => 'table-responsive'],
+            'elements'   => [$Block['element']],
+        ];
 
-        if (isset($block)) {
-            $block['element']['attributes']['class'] = 'table-responsive';
-        }
-
-        return $block;
+        return $Block;
     }
 
     /**
@@ -152,7 +197,7 @@ class ParsedownExt extends Parsedown {
             $href = $block['element']['attributes']['href'];
 
             if (!str_starts_with((string) $href, 'http')) {
-                $block['element']['attributes']['href'] = str_ends_with((string) $href, '.md') ? str_replace('.md', '', (string) $href) : $href;
+                $block['element']['attributes']['href'] = preg_replace('~\.md(?=$|[?#])~', '', (string) $href);
             } else {
                 $block['element']['attributes']['target'] = '_blank';
             }

@@ -30,7 +30,7 @@ document.querySelectorAll('h2[id]').forEach((heading) => {
 
 ## Custom Class
 
-A code block can add a custom class to the `<pre>` tag:
+Add `{.custom-class}` after the language to set a class of the `<pre>` tag. Only one class can be added:
 
 ```php {.custom-class}
 echo 'This <pre> tag has the .custom-class CSS class.';
@@ -38,6 +38,10 @@ echo 'This <pre> tag has the .custom-class CSS class.';
 
 ## Plain Text
 
+Use `text` for code without highlighting:
+
+```text
+This text is rendered without highlighting.
 ```
-No language specified, rendered without highlighting.
-```
+
+If no language is specified, highlight.js tries to detect it, which may not always be correct.

@@ -91,7 +91,7 @@ final class ParseMarkdownTest extends PmdTestCase {
     public function testTableClass(): void {
         $content = new ParseMarkdown('category_a/page-one')->parse();
 
-        $this->assertStringContainsString('<table class="table-responsive">', $content);
+        $this->assertStringContainsString('<div class="table-responsive">', $content);
     }
 
     public function testImages(): void {
@@ -108,6 +108,54 @@ final class ParseMarkdownTest extends PmdTestCase {
 
         $this->assertSame('simple-title', $parsedown->createIdFromTitle('Simple Title'));
         $this->assertSame('diacritics-test', $parsedown->createIdFromTitle('Diacritics — test'));
+        $this->assertSame('žltý-kôň', $parsedown->createIdFromTitle('Žltý kôň'));
         $this->assertSame('a-b-c', $parsedown->createIdFromTitle('a   b?!c'));
+    }
+
+    public function testLinksWithAnchor(): void {
+        $content = new ParseMarkdown('[Anchor](page.md#section) [Query](page.md?a=b) [Other](file.md.txt)')->parse();
+
+        $this->assertStringContainsString('href="page#section"', $content);
+        $this->assertStringContainsString('href="page?a=b"', $content);
+        $this->assertStringContainsString('href="file.md.txt"', $content);
+    }
+
+    public function testDuplicateHeadings(): void {
+        $md = new ParseMarkdown("## Example\n\n## Example\n\n## Example");
+        $content = $md->parse();
+
+        $this->assertSame(['example', 'example-1', 'example-2'], array_column($md->getHeadings(), 'id'));
+        $this->assertStringContainsString('<h2 id="example-1"><a href="#example-1">Example</a></h2>', $content);
+    }
+
+    public function testHeadingsWithFormatting(): void {
+        $md = new ParseMarkdown("# The `code` title\n\n## Use **bold** & `code`\n\n## See [link](page.md)");
+        $content = $md->parse();
+
+        $this->assertSame('The code title', $md->getTitle());
+        $this->assertSame(['Use bold & code', 'See link'], array_column($md->getHeadings(), 'title'));
+        $this->assertStringContainsString('<a href="#use-bold-code">Use <strong>bold</strong> &amp; <code>code</code></a>', $content);
+        $this->assertStringContainsString('<h2 id="see-link">See <a href="page">link</a></h2>', $content);
+    }
+
+    public function testSetextHeadings(): void {
+        $md = new ParseMarkdown("Title\n===\n\nSection\n---");
+        $content = $md->parse();
+
+        $this->assertSame('Title', $md->getTitle());
+        $this->assertSame([['title' => 'Section', 'id' => 'section']], $md->getHeadings());
+        $this->assertStringContainsString('<h2 id="section"><a href="#section">Section</a></h2>', $content);
+    }
+
+    public function testDescriptionWithoutMarkdown(): void {
+        $md = new ParseMarkdown("# Title\n\nText with `code` and [link](page.md).");
+
+        $this->assertSame('Text with code and link.', $md->getDescription());
+    }
+
+    public function testSvgImage(): void {
+        $content = new ParseMarkdown('![Icon](category_a/img/icon.svg)')->parse();
+
+        $this->assertStringContainsString('src="data:image/svg+xml;base64,', $content);
     }
 }

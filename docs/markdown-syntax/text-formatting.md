@@ -15,25 +15,9 @@ Inline `code` is wrapped in backticks.
 >
 > — Damian Conway
 
-## Lists
-
-Unordered list:
-
-- First item
-- Second item
-    - Nested item
-    - Another nested item
-- Third item
-
-Ordered list:
-
-1. Clone the repository
-2. Install dependencies
-3. Write documentation
-
 ## Diacritics in Headings — ľščťž
 
-This long paragraph with accented words like café, naïve and Zürich verifies that the meta description is truncated at a word boundary and multibyte characters are never cut in half.
+Accented words like café, naïve and Zürich can be used anywhere, including headings. Letters are kept in the anchor, so this heading is available at `#diacritics-in-headings-ľščťž`.
 
 ## Horizontal Rule
 

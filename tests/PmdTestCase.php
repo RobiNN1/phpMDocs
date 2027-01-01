@@ -64,6 +64,7 @@ abstract class PmdTestCase extends TestCase {
             __DIR__.'/fixtures/icon.svg'    => "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\">\n    <path d=\"M2 2h12v12H2z\"/>\n</svg>",
             $docs.'/assets_dir/style.css'   => 'body { color: red; }',
             $docs.'/category_a/notes.txt'   => 'Not a markdown file, must not be listed.',
+            $docs.'/category_a/img/icon.svg' => '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
             $docs.'/category_a/img/dot.png' => (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAC0lEQVQImWNgQAYAAA4AAbGa6gYAAAAASUVORK5CYII='),
         ];
     }

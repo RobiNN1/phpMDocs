@@ -27,7 +27,7 @@
                             {% for link in all_pages %}
                                 <li class="py-1 truncate">
                                     <a {{ is_active('/' ~ link.path) ? ' class="text-gray-800"' : '' }} href="{{ link.url }}">
-                                        {{ link.title|raw }}
+                                        {{ link.title }}
                                         {% if link.is_dir %}
                                             {{ svg('folder', 13) }}
                                         {% endif %}
@@ -50,7 +50,7 @@
                     <div class="text-gray-500">Table of contents</div>
                     <ul>
                         {% for link in toc %}
-                            <li class="py-1 truncate"><a href="#{{ link.id }}">{{ link.title|raw }}</a></li>
+                            <li class="py-1 truncate"><a href="#{{ link.id }}">{{ link.title }}</a></li>
                         {% endfor %}
                     </ul>
                 </nav>

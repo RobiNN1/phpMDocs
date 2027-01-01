@@ -65,5 +65,13 @@
 }
 
 .table-responsive {
+    @apply mb-3 overflow-x-auto;
+}
+
+.table-responsive > table {
     @apply table-auto w-full text-left;
+}
+
+.table-responsive th, .table-responsive td {
+    @apply pr-4 last:pr-0;
 }

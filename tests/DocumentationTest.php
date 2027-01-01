@@ -24,6 +24,8 @@ final class DocumentationTest extends PmdTestCase {
         $this->assertTrue($this->docs->exists('category_a/README'));
         $this->assertFalse($this->docs->exists('category_a'));
         $this->assertFalse($this->docs->exists('nonexistent'));
+        $this->assertFalse($this->docs->exists('../docs/root-page')); // Outside the docs directory
+        $this->assertFalse($this->docs->exists('category_a/../../docs/root-page'));
     }
 
     public function testGetCategory(): void {
@@ -80,8 +82,10 @@ final class DocumentationTest extends PmdTestCase {
             return 'value';
         };
 
-        $this->assertSame('value', $this->docs->cacheData('test:key', $callback));
-        $this->assertSame('value', $this->docs->cacheData('test:key', $callback));
+        $this->assertSame(['value', 'value'], [
+            $this->docs->cacheData('test:key', $callback),
+            $this->docs->cacheData('test:key', $callback),
+        ]);
         $this->assertSame(2, $calls); // No caching, the closure runs every time.
 
         $this->assertSame('plain', $this->docs->cacheData('test:key2', 'plain'));

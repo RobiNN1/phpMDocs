@@ -13,14 +13,24 @@ use RobiNN\Pmd\Helpers;
 
 final class HelpersTest extends PmdTestCase {
     public function testCurrentPath(): void {
-        $_SERVER['REQUEST_URI'] = '/category_a/page-one';
-        $this->assertSame('category_a/page-one', Helpers::currentPath());
+        $paths = [];
 
-        $_SERVER['REQUEST_URI'] = '/category_a/page-one?foo=bar';
-        $this->assertSame('category_a/page-one', Helpers::currentPath());
+        foreach (['/category_a/page-one', '/category_a/page-one?foo=bar', '/'] as $uri) {
+            $_SERVER['REQUEST_URI'] = $uri;
+            $paths[] = Helpers::currentPath();
+        }
 
-        $_SERVER['REQUEST_URI'] = '/';
-        $this->assertSame('', Helpers::currentPath());
+        $this->assertSame(['category_a/page-one', 'category_a/page-one', ''], $paths);
+    }
+
+    public function testSubdirectory(): void {
+        Config::set(['site_path' => '/docs/', 'site_url' => 'http://test.host/docs/']);
+        $_SERVER['REQUEST_URI'] = '/docs/guide/docs/page'; // Only the first `/docs/` is the site path
+
+        $this->assertSame('guide/docs/page', Helpers::currentPath());
+        $this->assertSame('../../style.css', Helpers::path('style.css'));
+        $this->assertTrue(Helpers::isActive('/guide/docs/page'));
+        $this->assertTrue(Helpers::isActive('http://test.host/docs/guide', true));
     }
 
     public function testPath(): void {
@@ -49,6 +59,7 @@ final class HelpersTest extends PmdTestCase {
         $this->assertTrue(Helpers::isActive('/category_a', true));
         $this->assertFalse(Helpers::isActive('/category_a'));
         $this->assertFalse(Helpers::isActive('/other'));
+        $this->assertFalse(Helpers::isActive('/category', true)); // Only a part of the name
     }
 
     public function testOrderByArray(): void {
@@ -81,5 +92,15 @@ final class HelpersTest extends PmdTestCase {
         $svg = Helpers::svg('<svg viewBox="0 0 8 8"><path d="M0 0h8v8H0z"/></svg>', 12);
 
         $this->assertStringContainsString('viewBox="0 0 8 8" width="12" height="12"', $svg);
+    }
+
+    public function testIsActiveWithUrl(): void {
+        $this->assertTrue(Helpers::isActive('http://test.host/', true));
+        $this->assertFalse(Helpers::isActive('https://example.com/', true));
+
+        $_SERVER['REQUEST_URI'] = '/category_a/page-one';
+
+        $this->assertFalse(Helpers::isActive('http://test.host/', true)); // Homepage is not a category
+        $this->assertTrue(Helpers::isActive('http://test.host/category_a', true));
     }
 }

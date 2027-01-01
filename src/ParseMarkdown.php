@@ -37,7 +37,7 @@ readonly class ParseMarkdown {
         if ($this->parsedown->title === '') {
             $data = explode("\n", (string) $this->text);
 
-            return array_reverse(explode('# ', $data[0], 2))[0];
+            return $this->parsedown->plainText(array_last(explode('# ', $data[0], 2)));
         }
 
         return $this->parsedown->title;
@@ -49,7 +49,7 @@ readonly class ParseMarkdown {
         $data = explode("\n", (string) $this->text);
 
         if (isset($data[2])) {
-            $description = strip_tags($data[2]);
+            $description = $this->parsedown->plainText($data[2]);
             $max_length = 158; // Recommended maximum for description size
 
             if (mb_strlen($description) > $max_length) {

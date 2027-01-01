@@ -22,7 +22,7 @@ class Documentation {
             try {
                 $this->cache = new Cache(Config::get('cache'));
             } catch (CacheException $e) {
-                echo $e->getMessage();
+                error_log($e->getMessage()); // The site works without the cache too
             }
         }
     }
@@ -106,6 +106,11 @@ class Documentation {
     }
 
     public function exists(string $path): bool {
+        // Only files inside the docs directory are allowed.
+        if (in_array('..', preg_split('~[/\\\\]~', $path) ?: [], true)) {
+            return false;
+        }
+
         return is_file(Config::get('docs_path').'/'.$path.'.md');
     }
 

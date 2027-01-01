@@ -16,12 +16,12 @@ use RobiNN\Pmd\ParseMarkdown;
 class SearchController extends Documentation {
     public function show(): void {
         $results = [];
-        $search_page = filter_input(INPUT_GET, 'page');
+        $words = preg_split('/\s+/', (string) filter_input(INPUT_GET, 'page'), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        if ($search_page !== null && $search_page !== '') {
+        if ($words !== []) {
             foreach ($this->allPages() as $page) {
-                foreach (explode(' ', (string) $search_page) as $word) {
-                    if (stripos($page['title'], $word) !== false) {
+                foreach ($words as $word) {
+                    if (mb_stripos($page['title'], $word) !== false) {
                         $results[$page['link']] = $page; // Keyed by link to avoid duplicates.
                         break;
                     }

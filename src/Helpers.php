@@ -9,11 +9,25 @@ declare(strict_types=1);
 namespace RobiNN\Pmd;
 
 class Helpers {
+    /**
+     * @param string $page       Absolute path without `site_path`, or a full url of the page.
+     * @param bool   $start_with Set true to check also all pages in the given category.
+     */
     public static function isActive(string $page, bool $start_with = false): bool {
-        $uri = str_replace(Config::get('site_path'), '/', (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
-        $page = (string) preg_replace('/(\/+)/', '/', $page); // Remove extra slashes
+        if (str_contains($page, '://')) {
+            $site_url = (string) Config::get('site_url');
 
-        return $uri === $page || $uri === $page.'/' || ($start_with && str_starts_with($uri, $page));
+            if (!str_starts_with($page, $site_url)) {
+                return false;
+            }
+
+            $page = '/'.substr($page, strlen($site_url));
+        }
+
+        $uri = '/'.trim(self::currentPath(), '/');
+        $page = '/'.trim((string) preg_replace('/(\/+)/', '/', $page), '/'); // Remove extra slashes
+
+        return $uri === $page || ($start_with && $page !== '/' && str_starts_with($uri, $page.'/'));
     }
 
     /**
@@ -39,9 +53,10 @@ class Helpers {
     public static function currentPath(): string {
         $current_path = html_entity_decode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-        // Remove extra slashes and domain
-        if (strcmp((string) Config::get('site_path'), '/') !== 0) {
-            return str_replace(Config::get('site_path'), '', $current_path);
+        $site_path = (string) Config::get('site_path');
+
+        if (str_starts_with($current_path, $site_path)) {
+            $current_path = substr($current_path, strlen($site_path));
         }
 
         return ltrim($current_path, '/');
